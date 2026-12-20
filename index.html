@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#20145b">
+  <meta name="description" content="A tiny corner of the web for arcade breaks and homemade mixtapes. Play Pixel Riot or tune in to Side B Radio.">
+  <title>Welcome to the After School Internet!</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #17133a;
+      --night: #20145b;
+      --panel: #31217d;
+      --paper: #fff8d9;
+      --lime: #d7ff70;
+      --pink: #ff78bc;
+      --cyan: #73f5ff;
+      --line: rgba(255, 248, 217, .34);
+      font-family: "Trebuchet MS", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--paper);
+      background-color: var(--night);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, .16) 1px, transparent 1.5px),
+        radial-gradient(rgba(215, 255, 112, .16) 1px, transparent 1.5px);
+      background-position: 0 0, 9px 13px;
+      background-size: 19px 19px, 31px 31px;
+    }
+
+    a { color: inherit; }
+    a:focus-visible { outline: 3px dashed var(--lime); outline-offset: 4px; }
+
+    .site {
+      width: min(940px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 24px;
+    }
+
+    .masthead { text-align: center; }
+    .webring {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      color: var(--lime);
+      font: 700 10px/1.5 "Courier New", monospace;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .logo {
+      display: inline-block;
+      margin: 0;
+      color: var(--paper);
+      font: 900 clamp(34px, 7vw, 66px)/.95 Georgia, "Times New Roman", serif;
+      letter-spacing: -.06em;
+      text-shadow: 4px 4px 0 #e345a1, 7px 7px 0 #11102a;
+      transform: rotate(-1deg);
+    }
+
+    .logo span { color: var(--lime); }
+    .tagline {
+      margin: 15px 0 20px;
+      color: #ded8ff;
+      font: italic 15px/1.5 Georgia, "Times New Roman", serif;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px;
+      border: 2px ridge #a89af0;
+      background: #17113f;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, .35);
+    }
+
+    .nav a, .button {
+      display: inline-block;
+      padding: 9px 14px;
+      border: 2px outset #fff2bd;
+      background: #ffe98d;
+      color: var(--ink);
+      font: 900 11px/1.2 "Courier New", monospace;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+
+    .nav a:hover, .button:hover { background: var(--lime); }
+    .nav a:active, .button:active { border-style: inset; }
+
+    .ticker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      overflow: hidden;
+      margin: 18px 0 24px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      background: rgba(15, 11, 48, .82);
+      color: var(--cyan);
+      font: 700 12px/1.5 "Courier New", monospace;
+    }
+
+    .ticker strong {
+      flex: 0 0 auto;
+      padding: 3px 6px;
+      background: var(--pink);
+      color: #21103e;
+      font-size: 10px;
+    }
+
+    .ticker span { white-space: nowrap; }
+
+    .intro {
+      margin: 0 0 14px;
+      color: var(--lime);
+      font: 700 12px/1.5 "Courier New", monospace;
+      letter-spacing: .1em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .intro-copy {
+      max-width: 620px;
+      margin: 0 auto 25px;
+      color: #e1dcff;
+      font: 14px/1.8 Georgia, "Times New Roman", serif;
+      text-align: center;
+    }
+
+    .projects {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .project {
+      overflow: hidden;
+      border: 3px ridge #b3a5ff;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 7px 7px 0 rgba(0, 0, 0, .38);
+    }
+
+    .window-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 11px;
+      background: #32237b;
+      color: white;
+      font: 700 11px/1.2 "Courier New", monospace;
+    }
+
+    .window-dots { color: var(--lime); letter-spacing: .22em; }
+
+    .art {
+      display: grid;
+      min-height: 150px;
+      place-items: center;
+      overflow: hidden;
+      border-bottom: 2px ridge #b3a5ff;
+    }
+
+    .arcade-art {
+      background:
+        linear-gradient(90deg, transparent 49%, rgba(255,255,255,.08) 50%, transparent 51%),
+        linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+        #10152f;
+      background-size: 100% 100%, 100% 22px, auto;
+    }
+
+    .bricks {
+      width: min(255px, 78%);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      transform: skewY(-4deg);
+    }
+
+    .bricks i {
+      height: 17px;
+      border: 2px outset #fff;
+      background: var(--pink);
+      box-shadow: 0 0 12px currentColor;
+    }
+    .bricks i:nth-child(5n + 2), .bricks i:nth-child(5n + 4) { background: #ffb13b; }
+    .bricks i:nth-child(5n + 3) { background: var(--cyan); }
+    .bricks i:nth-child(n + 11) { background: #ae79ff; }
+    .paddle {
+      width: 82px;
+      height: 9px;
+      margin: 15px auto 0;
+      background: var(--cyan);
+      box-shadow: 0 0 14px var(--cyan);
+    }
+
+    .radio-art {
+      position: relative;
+      background: repeating-linear-gradient(135deg, #f8c54d 0 12px, #f98ab7 12px 24px);
+    }
+
+    .record {
+      display: grid;
+      width: 118px;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 5px solid #24204d;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #141329 0 4px, #292645 5px 7px);
+      box-shadow: 5px 6px 0 rgba(27, 16, 54, .38);
+      transform: rotate(-12deg);
+    }
+
+    .record span {
+      display: grid;
+      width: 45px;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 2px solid #fff4bf;
+      border-radius: 50%;
+      background: #69b34e;
+      color: white;
+      font-size: 21px;
+    }
+
+    .project-copy { padding: 18px 19px 20px; }
+    .project-label {
+      margin: 0 0 6px;
+      color: #69617e;
+      font: 700 10px/1.5 "Courier New", monospace;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .project h2 {
+      margin: 0;
+      color: #24165e;
+      font: 900 24px/1.1 Georgia, "Times New Roman", serif;
+    }
+
+    .project-copy > p:not(.project-label) {
+      min-height: 66px;
+      margin: 10px 0 15px;
+      color: #413c53;
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .arcade-link { background: #ff8cbb; }
+    .radio-link { background: #b7ee76; }
+    .fine-print {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 26px;
+      padding-top: 13px;
+      border-top: 1px dashed rgba(255, 248, 217, .42);
+      color: #c4bcf1;
+      font: 10px/1.6 "Courier New", monospace;
+    }
+
+    .counter { color: var(--lime); }
+
+    @media (max-width: 650px) {
+      .site { width: min(100% - 24px, 480px); padding-top: 20px; }
+      .projects { grid-template-columns: 1fr; gap: 16px; }
+      .project-copy > p:not(.project-label) { min-height: 0; }
+      .fine-print { flex-direction: column; gap: 4px; }
+      .art { min-height: 135px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="site">
+    <header class="masthead">
+      <div class="webring"><span>★</span> You have reached a cool place on the web <span>★</span></div>
+      <h1 class="logo">AFTER SCHOOL <span>ONLINE!</span></h1>
+      <p class="tagline">A tiny portal for big arcade energy &amp; homemade mixtapes.</p>
+    </header>
+
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#welcome">Welcome</a>
+      <a href="breakout.html">Play the arcade</a>
+      <a href="player.html">Visit the radio</a>
+    </nav>
+
+    <div class="ticker" role="note">
+      <strong>NOW OPEN</strong>
+      <span>Two little projects, one very important mission: take a break and have some fun!</span>
+    </div>
+
+    <section id="welcome" aria-labelledby="welcome-title">
+      <p class="intro" id="welcome-title">Greetings, fellow internet explorer!</p>
+      <p class="intro-copy">Welcome to our corner of cyberspace. Pick your next adventure: dodge the incoming fire in a brick-breaking arcade game, or make a mixtape from the music already on your computer.</p>
+    </section>
+
+    <section class="projects" aria-label="Games and tools">
+      <article class="project">
+        <div class="window-bar"><span>PIXEL_RIOT.EXE</span><span class="window-dots" aria-hidden="true">■ ■ ■</span></div>
+        <div class="art arcade-art" aria-hidden="true">
+          <div>
+            <div class="bricks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="paddle"></div>
+          </div>
+        </div>
+        <div class="project-copy">
+          <p class="project-label">Arcade game · Player one</p>
+          <h2>Pixel Riot</h2>
+          <p>Break the grid, but watch out: every brick fights back. Move your paddle, dodge the shots, and see how many waves you can survive.</p>
+          <a class="button arcade-link" href="breakout.html">Insert coin &amp; play&nbsp; »</a>
+        </div>
+      </article>
+
+      <article class="project">
+        <div class="window-bar"><span>SIDE_B_RADIO.EXE</span><span class="window-dots" aria-hidden="true">■ ■ ■</span></div>
+        <div class="art radio-art" aria-hidden="true">
+          <div class="record"><span>♫</span></div>
+        </div>
+        <div class="project-copy">
+          <p class="project-label">Music tool · Your desktop radio</p>
+          <h2>Side B Radio</h2>
+          <p>Turn your own MP3s and other audio files into a little personal radio station. Drop in a playlist, press play, and make the moment yours.</p>
+          <a class="button radio-link" href="player.html">Tune in &amp; make a mix&nbsp; »</a>
+        </div>
+      </article>
+    </section>
+
+    <footer class="fine-print">
+      <span>Made for curious people &amp; late-night playlists.</span>
+      <span class="counter">Best enjoyed with the sound on ★</span>
+    </footer>
+  </main>
+</body>
+</html>

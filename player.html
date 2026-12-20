@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#191a33">
+  <title>SIDE B RADIO — your desktop radio</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #17172a;
+      --night: #191a33;
+      --panel: #292a48;
+      --muted: #a4a4c1;
+      --paper: #f5f0d9;
+      --lime: #d7ff70;
+      --pink: #ff7ca8;
+      --blue: #83d9ff;
+      --line: rgba(245, 240, 217, .2);
+      font-family: "Trebuchet MS", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      color: var(--paper);
+      background-color: var(--night);
+      background-image: radial-gradient(rgba(215, 255, 112, .14) .8px, transparent .8px);
+      background-size: 15px 15px;
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .shell {
+      width: min(1050px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+
+    .topbar, .brand, .top-links, .player-heading, .track-info, .controls,
+    .playlist-heading, .track-row, .about-heading, .footer-line {
+      display: flex;
+      align-items: center;
+    }
+
+    .topbar { justify-content: space-between; margin-bottom: 30px; }
+    .brand { gap: 11px; color: var(--paper); text-decoration: none; }
+    .brand-mark {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border: 1px solid var(--lime);
+      border-radius: 50%;
+      color: var(--lime);
+      font-size: 17px;
+      transform: rotate(-12deg);
+    }
+    .brand-name { font-size: 14px; font-weight: 900; letter-spacing: .15em; }
+    .top-links { gap: 24px; }
+    .top-links a {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-decoration: none;
+      text-transform: uppercase;
+    }
+    .top-links a:hover, .top-links a:focus-visible { color: var(--lime); }
+
+    .hero { margin-bottom: 25px; }
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--lime);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 720px;
+      margin: 0;
+      font-size: clamp(36px, 7vw, 68px);
+      line-height: .95;
+      letter-spacing: -.055em;
+      text-transform: uppercase;
+    }
+    h1 span { color: var(--pink); }
+    .intro {
+      max-width: 520px;
+      margin: 15px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .window {
+      overflow: hidden;
+      border: 1px solid rgba(245, 240, 217, .33);
+      border-radius: 9px;
+      background: var(--paper);
+      color: var(--ink);
+      box-shadow: 9px 10px 0 rgba(0, 0, 0, .22);
+    }
+    .window-bar {
+      display: flex;
+      height: 36px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 13px;
+      background: #e8e2c7;
+      border-bottom: 1px solid #d5cfb6;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .window-lights { display: flex; gap: 5px; }
+    .window-lights i { width: 8px; height: 8px; border-radius: 50%; background: var(--pink); }
+    .window-lights i:nth-child(2) { background: #f6bd4f; }
+    .window-lights i:nth-child(3) { background: #71ca7b; }
+
+    .player-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 1fr;
+      min-height: 390px;
+    }
+    .now-playing {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 25px;
+      background: var(--paper);
+    }
+    .player-heading { justify-content: space-between; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #77745f;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #b7b19c;
+    }
+    .status.is-playing .status-dot { background: #64b870; box-shadow: 0 0 0 3px #64b87027; }
+    .station-tag {
+      padding: 6px 8px;
+      border: 1px solid #d4ceb5;
+      border-radius: 3px;
+      color: #77745f;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: .11em;
+    }
+    .record-wrap {
+      display: grid;
+      width: min(210px, 62vw);
+      aspect-ratio: 1;
+      place-items: center;
+      align-self: center;
+      margin: 18px 0;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #26263b 0, #26263b 2px, #35354c 3px, #26263b 4px);
+      box-shadow: 0 12px 25px #17172a35, inset 0 0 0 8px #11111b, inset 0 0 0 10px #55556b;
+      animation: spin 8s linear infinite;
+      animation-play-state: paused;
+    }
+    .record-wrap.is-playing { animation-play-state: running; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .record-label {
+      display: grid;
+      width: 36%;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 5px solid #f3edda;
+      border-radius: 50%;
+      background: var(--pink);
+      color: var(--ink);
+      text-align: center;
+    }
+    .record-label span {
+      max-width: 75%;
+      overflow: hidden;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1.2;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+    }
+    .record-hole { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--paper); }
+    .track-meta { min-width: 0; }
+    .track-meta h2 {
+      overflow: hidden;
+      margin: 0 0 4px;
+      font-size: 20px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .track-meta p { overflow: hidden; margin: 0; color: #77745f; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+    .timeline { margin-top: 20px; }
+    .progress {
+      width: 100%;
+      height: 5px;
+      margin: 0;
+      accent-color: #df5283;
+      cursor: pointer;
+    }
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 5px;
+      color: #85816d;
+      font-size: 10px;
+      font-variant-numeric: tabular-nums;
+    }
+    .controls { justify-content: center; gap: 19px; margin-top: 14px; }
+    .control {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: #4a4960;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .control:hover { background: #e6e0c8; }
+    .control.play {
+      width: 48px;
+      height: 48px;
+      background: var(--ink);
+      color: var(--lime);
+      font-size: 18px;
+    }
+    .control.play:hover { background: #35354c; }
+    .control:focus-visible, .add-button:focus-visible, .drop-zone:focus-visible, .track-row:focus-visible {
+      outline: 3px solid #688b30;
+      outline-offset: 3px;
+    }
+
+    .playlist {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      padding: 24px 22px;
+      background: #fffdf3;
+      border-left: 1px solid #ddd6bd;
+    }
+    .playlist-heading { justify-content: space-between; margin-bottom: 14px; }
+    .playlist-heading h2 { margin: 0; font-size: 14px; letter-spacing: .03em; }
+    .track-count { color: #898570; font-size: 10px; }
+    .drop-zone {
+      display: grid;
+      min-height: 94px;
+      flex: 1;
+      align-content: center;
+      justify-items: center;
+      padding: 13px;
+      border: 1px dashed #b6b09b;
+      border-radius: 5px;
+      background: #f8f5e8;
+      color: #706d5c;
+      text-align: center;
+      transition: background .15s, border-color .15s;
+    }
+    .drop-zone.drag-over { border-color: #738f32; background: #eff5da; }
+    .drop-icon { margin-bottom: 7px; color: #788f40; font-size: 20px; }
+    .drop-zone strong { font-size: 12px; }
+    .drop-zone p { margin: 4px 0 0; font-size: 10px; }
+    .add-button {
+      margin-top: 10px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #697f32;
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 900;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .track-list { max-height: 220px; overflow-y: auto; margin: 12px -5px 0; }
+    .track-row {
+      gap: 10px;
+      width: 100%;
+      padding: 10px 7px;
+      border: 0;
+      border-top: 1px solid #e8e3d2;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+    .track-row:hover, .track-row.active { background: #f4f0df; }
+    .track-row.active .track-index { color: #718b32; }
+    .track-index { width: 17px; color: #999581; font-size: 10px; text-align: center; }
+    .track-copy { min-width: 0; flex: 1; }
+    .track-copy strong, .track-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .track-copy strong { font-size: 11px; }
+    .track-copy span { margin-top: 3px; color: #898570; font-size: 10px; }
+    .track-duration { color: #898570; font-size: 10px; font-variant-numeric: tabular-nums; }
+    .empty-list { padding: 12px 5px; color: #898570; font-size: 11px; text-align: center; }
+    .file-input { display: none; }
+
+    .about {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 28px;
+      align-items: start;
+      margin-top: 42px;
+      padding: 25px 0 0;
+      border-top: 1px solid var(--line);
+    }
+    .about-heading { gap: 10px; }
+    .about-heading span { color: var(--pink); font-size: 18px; }
+    .about h2 { margin: 0; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+    .about p { max-width: 540px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+    .about p strong { color: var(--paper); }
+    .footer-line { justify-content: space-between; margin-top: 30px; color: #777892; font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+    .footer-line span:last-child { color: var(--lime); }
+
+    @media (max-width: 680px) {
+      .shell { width: min(100% - 24px, 500px); padding-top: 18px; }
+      .topbar { margin-bottom: 26px; }
+      .top-links { gap: 14px; }
+      .top-links a { font-size: 10px; }
+      .player-layout { grid-template-columns: 1fr; }
+      .now-playing { min-height: 365px; padding: 20px; }
+      .record-wrap { width: min(175px, 48vw); margin: 14px 0; }
+      .playlist { min-height: 275px; border-top: 1px solid #ddd6bd; border-left: 0; }
+      .about { grid-template-columns: 1fr; gap: 13px; margin-top: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="After School Online home">
+        <span class="brand-mark" aria-hidden="true">♫</span>
+        <span class="brand-name">SIDE B RADIO</span>
+      </a>
+      <nav class="top-links" aria-label="Main navigation">
+        <a href="#player">Player</a>
+        <a href="#about">About</a>
+        <a href="breakout.html">Arcade</a>
+      </nav>
+    </header>
+
+    <section class="hero" aria-labelledby="page-title">
+      <p class="eyebrow">Your mix. Your machine. Your moment.</p>
+      <h1 id="page-title">Press play.<br><span>Go somewhere.</span></h1>
+      <p class="intro">A little corner of the internet for the songs you love. Drop in your own tracks and let the good stuff play.</p>
+    </section>
+
+    <section class="window" id="player" aria-label="Music player">
+      <div class="window-bar">
+        <span>side_b_radio.exe</span>
+        <span class="window-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>
+      <div class="player-layout">
+        <div class="now-playing">
+          <div class="player-heading">
+            <span class="status" id="playStatus"><i class="status-dot"></i><span>Ready when you are</span></span>
+            <span class="station-tag">LOCAL RADIO · 1999</span>
+          </div>
+          <div class="record-wrap" id="record">
+            <div class="record-label"><span id="recordTitle">SIDE A<br>YOUR MUSIC</span></div>
+            <i class="record-hole" aria-hidden="true"></i>
+          </div>
+          <div class="track-meta">
+            <h2 id="currentTitle">Nothing playing yet</h2>
+            <p id="currentArtist">Add a track to get this party started</p>
+            <div class="timeline">
+              <input class="progress" id="progress" type="range" min="0" max="1000" value="0" aria-label="Track progress">
+              <div class="time-row"><span id="elapsed">0:00</span><span id="duration">0:00</span></div>
+            </div>
+            <div class="controls" aria-label="Playback controls">
+              <button class="control" id="previous" type="button" aria-label="Previous track" title="Previous">|◀</button>
+              <button class="control play" id="playPause" type="button" aria-label="Play" title="Play">▶</button>
+              <button class="control" id="next" type="button" aria-label="Next track" title="Next">▶|</button>
+            </div>
+          </div>
+        </div>
+        <div class="playlist">
+          <div class="playlist-heading">
+            <h2>Your mixtape</h2>
+            <span class="track-count" id="trackCount">0 TRACKS</span>
+          </div>
+          <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Choose or drop audio files">
+            <span class="drop-icon" aria-hidden="true">♫</span>
+            <strong>Drop your tracks here</strong>
+            <p>MP3, WAV, OGG, M4A &amp; more</p>
+            <span class="add-button" id="browseButton">or browse files</span>
+          </div>
+          <input class="file-input" id="fileInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac" multiple>
+          <div class="track-list" id="trackList" aria-label="Playlist" aria-live="polite">
+            <div class="empty-list">Your playlist is waiting for a soundtrack.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div class="about-heading"><span aria-hidden="true">✳</span><h2>A note from the studio</h2></div>
+      <p><strong>Side B Radio</strong> is a tiny tribute to mixtapes, late-night radio, and the thrill of finding your next favorite song. Bring your own audio files, drop them into the player, and make this space yours. Your music stays right here in your browser — no uploads, no accounts, just play.</p>
+    </section>
+    <footer class="footer-line"><span>Made for music people · Est. 1999-ish</span><span>Stay awhile, stay a song.</span></footer>
+  </main>
+
+  <audio id="audio" preload="metadata"></audio>
+  <script>
+    (function () {
+      const audio = document.getElementById("audio");
+      const fileInput = document.getElementById("fileInput");
+      const dropZone = document.getElementById("dropZone");
+      const trackList = document.getElementById("trackList");
+      const playButton = document.getElementById("playPause");
+      const progress = document.getElementById("progress");
+      const tracks = [];
+      let currentIndex = -1;
+
+      function formatTime(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+        const minutes = Math.floor(seconds / 60);
+        const remainder = Math.floor(seconds % 60).toString().padStart(2, "0");
+        return minutes + ":" + remainder;
+      }
+
+      function displayName(file) {
+        return file.name.replace(/\.[^.]+$/, "") || file.name;
+      }
+
+      function renderPlaylist() {
+        document.getElementById("trackCount").textContent =
+          tracks.length + (tracks.length === 1 ? " TRACK" : " TRACKS");
+        trackList.replaceChildren();
+        if (tracks.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-list";
+          empty.textContent = "Your playlist is waiting for a soundtrack.";
+          trackList.appendChild(empty);
+          return;
+        }
+        tracks.forEach(function (track, index) {
+          const row = document.createElement("button");
+          row.type = "button";
+          row.className = "track-row" + (index === currentIndex ? " active" : "");
+          row.setAttribute("aria-label", "Play " + track.name);
+          const number = document.createElement("span");
+          number.className = "track-index";
+          number.textContent = index === currentIndex && !audio.paused ? "♫" : String(index + 1).padStart(2, "0");
+          const copy = document.createElement("span");
+          copy.className = "track-copy";
+          const title = document.createElement("strong");
+          title.textContent = track.name;
+          const artist = document.createElement("span");
+          artist.textContent = "Local track";
+          copy.append(title, artist);
+          const length = document.createElement("span");
+          length.className = "track-duration";
+          length.textContent = formatTime(track.duration);
+          row.append(number, copy, length);
+          row.addEventListener("click", function () { playTrack(index); });
+          trackList.appendChild(row);
+        });
+      }
+
+      function updatePlaybackState() {
+        const playing = !audio.paused;
+        playButton.textContent = playing ? "Ⅱ" : "▶";
+        playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
+        playButton.title = playing ? "Pause" : "Play";
+        document.getElementById("record").classList.toggle("is-playing", playing);
+        const status = document.getElementById("playStatus");
+        status.classList.toggle("is-playing", playing);
+        status.lastElementChild.textContent = playing ? "Now playing" : (currentIndex === -1 ? "Ready when you are" : "Paused");
+        renderPlaylist();
+      }
+
+      function playTrack(index) {
+        if (index < 0 || index >= tracks.length) return;
+        currentIndex = index;
+        const track = tracks[index];
+        audio.src = track.url;
+        document.getElementById("currentTitle").textContent = track.name;
+        document.getElementById("currentArtist").textContent = "Local track · " + (track.file.type || "audio");
+        document.getElementById("recordTitle").textContent = track.name;
+        renderPlaylist();
+        audio.play().catch(function () {
+          updatePlaybackState();
+          document.getElementById("playStatus").lastElementChild.textContent = "Press play to listen";
+        });
+      }
+
+      function addFiles(fileCollection) {
+        const audioFiles = Array.from(fileCollection).filter(function (file) {
+          return file.type.indexOf("audio/") === 0 || /\.(mp3|wav|ogg|m4a|aac|flac|aiff?)$/i.test(file.name);
+        });
+        audioFiles.forEach(function (file) {
+          const track = { file: file, name: displayName(file), url: URL.createObjectURL(file), duration: 0 };
+          tracks.push(track);
+          const probe = new Audio();
+          probe.preload = "metadata";
+          probe.src = track.url;
+          probe.addEventListener("loadedmetadata", function () {
+            track.duration = probe.duration;
+            renderPlaylist();
+          }, { once: true });
+          probe.addEventListener("error", function () {
+            track.duration = 0;
+            renderPlaylist();
+          }, { once: true });
+        });
+        renderPlaylist();
+        if (audioFiles.length > 0 && currentIndex === -1) playTrack(0);
+        fileInput.value = "";
+      }
+
+      playButton.addEventListener("click", function () {
+        if (currentIndex === -1) {
+          if (tracks.length > 0) playTrack(0);
+          return;
+        }
+        if (audio.paused) audio.play().catch(function () {});
+        else audio.pause();
+      });
+      document.getElementById("previous").addEventListener("click", function () {
+        if (tracks.length) playTrack((currentIndex - 1 + tracks.length) % tracks.length);
+      });
+      document.getElementById("next").addEventListener("click", function () {
+        if (tracks.length) playTrack((currentIndex + 1) % tracks.length);
+      });
+      fileInput.addEventListener("change", function () { addFiles(fileInput.files); });
+      document.getElementById("browseButton").addEventListener("click", function () { fileInput.click(); });
+      dropZone.addEventListener("click", function (event) {
+        if (event.target !== document.getElementById("browseButton")) fileInput.click();
+      });
+      dropZone.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          fileInput.click();
+        }
+      });
+      ["dragenter", "dragover"].forEach(function (eventName) {
+        dropZone.addEventListener(eventName, function (event) {
+          event.preventDefault();
+          dropZone.classList.add("drag-over");
+        });
+      });
+      ["dragleave", "drop"].forEach(function (eventName) {
+        dropZone.addEventListener(eventName, function (event) {
+          event.preventDefault();
+          dropZone.classList.remove("drag-over");
+        });
+      });
+      dropZone.addEventListener("drop", function (event) { addFiles(event.dataTransfer.files); });
+      document.addEventListener("dragover", function (event) { event.preventDefault(); });
+      document.addEventListener("drop", function (event) { event.preventDefault(); });
+      audio.addEventListener("play", updatePlaybackState);
+      audio.addEventListener("pause", updatePlaybackState);
+      audio.addEventListener("ended", function () {
+        if (currentIndex < tracks.length - 1) playTrack(currentIndex + 1);
+        else updatePlaybackState();
+      });
+      audio.addEventListener("loadedmetadata", function () {
+        document.getElementById("duration").textContent = formatTime(audio.duration);
+        if (currentIndex >= 0) {
+          tracks[currentIndex].duration = audio.duration;
+          renderPlaylist();
+        }
+      });
+      audio.addEventListener("timeupdate", function () {
+        document.getElementById("elapsed").textContent = formatTime(audio.currentTime);
+        progress.value = audio.duration ? String(Math.round(audio.currentTime / audio.duration * 1000)) : "0";
+      });
+      progress.addEventListener("input", function () {
+        if (audio.duration) audio.currentTime = Number(progress.value) / 1000 * audio.duration;
+      });
+    }());
+  </script>
+</body>
+</html>
