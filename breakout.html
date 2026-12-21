@@ -58,7 +58,7 @@
     h1 { margin: 0; font-size: clamp(24px, 4vw, 35px); letter-spacing: -.08em; line-height: 1.1; text-transform: uppercase; text-shadow: 3px 3px 0 #7d145e; }
     .subtitle { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
 
-    .hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
     .stat {
       min-height: 64px;
       padding: 11px 15px;
@@ -129,7 +129,7 @@
     .action:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--pink), 0 0 32px rgba(255, 230, 109, .42); }
     .action:focus-visible, .icon-button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
 
-    .below-arena { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
+    .below-arena { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 12px; }
     .controls-hint { display: flex; align-items: center; gap: 15px; color: var(--muted); font-size: 11px; }
     .key-group { display: inline-flex; align-items: center; gap: 5px; }
     kbd {
@@ -160,6 +160,18 @@
     }
     .icon-button:hover { border-color: rgba(102, 244, 255, .42); color: var(--cyan); }
     .icon-button svg { width: 13px; height: 13px; }
+    .run-settings { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; font-weight: 700; letter-spacing: .08em; }
+    .run-settings select {
+      padding: 8px 10px;
+      border: 2px solid var(--line);
+      border-radius: 0;
+      color: var(--cyan);
+      background: rgba(31, 5, 61, .94);
+      font: inherit;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .run-settings select:focus-visible { outline: 2px solid white; outline-offset: 3px; }
     .footnote { margin: 24px 0 0; color: #68718f; font-size: 10px; line-height: 1.6; text-align: center; }
     .footnote strong { color: #aeb8d9; font-weight: 700; }
 
@@ -200,6 +212,7 @@
         <div class="stat"><span class="stat-label">SCORE</span><span class="stat-value" id="score">00000</span></div>
         <div class="stat"><span class="stat-label">BEST</span><span class="stat-value" id="best">00000</span></div>
         <div class="stat"><span class="stat-label">WAVE</span><span class="stat-value" id="wave">01</span></div>
+        <div class="stat"><span class="stat-label">LIVES</span><span class="stat-value" id="lives" aria-label="Remaining lives">03</span></div>
       </div>
 
       <div class="arena">
@@ -221,6 +234,16 @@
           <span class="key-group"><kbd>SPACE</kbd> launch / resume</span>
           <span class="key-group"><kbd>P</kbd> pause</span>
         </div>
+        <label class="run-settings" for="starting-lives">
+          START LIVES
+          <select id="starting-lives" aria-label="Starting lives per run, maximum 5">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+          </select>
+        </label>
         <button class="icon-button" id="restart-button" type="button" aria-label="Restart game">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.2 6A5.4 5.4 0 1 0 13 9.5M13.2 2.7V6h-3.3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           RESTART
@@ -239,8 +262,12 @@
       const scoreDisplay = document.getElementById("score");
       const bestDisplay = document.getElementById("best");
       const waveDisplay = document.getElementById("wave");
+      const livesDisplay = document.getElementById("lives");
+      const startingLivesSelect = document.getElementById("starting-lives");
       const WIDTH = canvas.width;
       const HEIGHT = canvas.height;
+      const MAX_LIVES = 5;
+      const DEFAULT_LIVES = 3;
       const paddle = { x: WIDTH / 2, y: HEIGHT - 39, width: 88, height: 12, speed: 610 };
       const ball = { x: WIDTH / 2, y: HEIGHT - 65, radius: 8, vx: 0, vy: 0, speed: 360 };
       const keys = new Set();
@@ -257,6 +284,8 @@
       let score = 0;
       let best = loadBest();
       let wave = 1;
+      let lives = DEFAULT_LIVES;
+      let runStarted = false;
       let state = "ready";
       let lastTime = 0;
       let elapsed = 0;
@@ -270,6 +299,11 @@
         } catch {
           return 0;
         }
+      }
+
+      function getConfiguredLives() {
+        const configured = Number(startingLivesSelect.value);
+        return Number.isInteger(configured) ? Math.min(MAX_LIVES, Math.max(1, configured)) : DEFAULT_LIVES;
       }
 
       function createBricks() {
@@ -301,6 +335,7 @@
         scoreDisplay.textContent = String(score).padStart(5, "0");
         bestDisplay.textContent = String(best).padStart(5, "0");
         waveDisplay.textContent = String(wave).padStart(2, "0");
+        livesDisplay.textContent = String(lives).padStart(2, "0");
       }
 
       function showOverlay(kicker, title, copy, button) {
@@ -334,6 +369,8 @@
       function resetGame() {
         score = 0;
         wave = 1;
+        lives = getConfiguredLives();
+        runStarted = false;
         bullets.length = 0;
         particles.length = 0;
         paddle.x = WIDTH / 2;
@@ -350,6 +387,7 @@
       function launchBall() {
         if (state === "ready") {
           state = "playing";
+          runStarted = true;
           hideOverlay();
           invulnerable = 1;
           const direction = Math.random() < .5 ? -1 : 1;
@@ -413,8 +451,16 @@
         bullets.length = 0;
         shake = 9;
         burst(paddle.x, paddle.y, 338, 24);
+        lives = Math.max(0, lives - 1);
+        updateHud();
+        if (lives > 0) {
+          state = "ready";
+          resetBall();
+          showOverlay("BALL LOST", lives + (lives === 1 ? " LIFE" : " LIVES") + " REMAIN", "Avoid the incoming fire and keep the ball in play. You have " + lives + " " + (lives === 1 ? "life" : "lives") + " left.", "CONTINUE");
+          return;
+        }
         state = "over";
-        showOverlay("GAME OVER", "The grid wins this round.", "Final score: " + String(score).padStart(5, "0") + ". One hit ends the run.", "PLAY AGAIN");
+        showOverlay("GAME OVER", "The grid wins this round.", "Final score: " + String(score).padStart(5, "0") + ". No lives remain.", "PLAY AGAIN");
       }
 
       function completeWave() {
@@ -463,8 +509,8 @@
             bullets.splice(i, 1);
             continue;
           }
-          const withinPaddleX = bullet.x + bullet.radius > paddleBounds.left &&
-            bullet.x - bullet.radius < paddleBounds.right;
+          const withinPaddleX = bullet.x + bullet.radius > paddleBounds.left +20 &&
+            bullet.x - bullet.radius < paddleBounds.right -20 ;
           const withinPaddleY = bullet.y + bullet.radius > paddleBounds.top - 2 &&
             bullet.y - bullet.radius < paddleBounds.bottom + 5;
           if (withinPaddleX && withinPaddleY && invulnerable <= 0) {
@@ -697,6 +743,12 @@
         launchBall();
       });
       document.getElementById("restart-button").addEventListener("click", restart);
+      startingLivesSelect.addEventListener("change", () => {
+        if (!runStarted && state === "ready") {
+          lives = getConfiguredLives();
+          updateHud();
+        }
+      });
 
       window.addEventListener("keydown", event => {
         if (["ArrowLeft", "ArrowRight", " "].includes(event.key)) event.preventDefault();
@@ -711,6 +763,7 @@
       window.addEventListener("keyup", event => keys.delete(event.key));
       window.addEventListener("blur", () => keys.clear());
 
+      lives = getConfiguredLives();
       bestDisplay.textContent = String(best).padStart(5, "0");
       createBricks();
       resetBall();
